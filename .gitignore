@@ -1,2 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environnement & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# dbt
+target/
+dbt_packages/
+logs/
+profiles.yml
+
+# Airflow
+airflow.db
+airflow.cfg
+webserver_config.py
+*.pid
+
+# Docker
+docker-compose.override.yml
+.docker/
 secrets/
+
+# IDE & OS
 .vscode/
+.idea/
+.DS_Store
+Thumbs.db

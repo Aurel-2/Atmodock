@@ -1,5 +1,8 @@
+from geometry import download_geography
+
+
 def main():
-    print("Hello from ingestion!")
+    download_geography()
 
 
 if __name__ == "__main__":
