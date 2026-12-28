@@ -24,12 +24,21 @@ async def fetch_data(
 
     data_dir.mkdir(parents=True, exist_ok=True)
     data_path = data_dir / name
-
-    async with client.stream("GET", url) as resp:
-        resp.raise_for_status()
-        with open(data_path, "wb") as f:
-            async for chunk in resp.aiter_bytes():
-                f.write(chunk)
+    try:
+        async with client.stream("GET", url) as resp:
+            resp.raise_for_status()
+            with open(data_path, "wb") as f:
+                async for chunk in resp.aiter_bytes():
+                    f.write(chunk)
+    except httpx.HTTPStatusError as e:
+        print(f"HTTP code: {e.response.status_code}")
+        raise
+    except httpx.RequestError as e:
+        print(f"Request error: {e}")
+        raise
+    except OSError as e:
+        print(f"OS error: {e}")
+        raise
 
     return data_path
 
@@ -88,11 +97,11 @@ def load_geo_to_db(data_dir: Path = DATA_DIR) -> None:
             execute_values(
                 cursor,
                 """
-                INSERT INTO regions (code_insee, name, geom)
-                VALUES %s ON CONFLICT (code_insee) DO
-                UPDATE SET
-                    name = EXCLUDED.name,
-                    geom = EXCLUDED.geom
+                insert into regions (code_insee, name, geom)
+                values %s on conflict (code_insee) do
+                update set
+                    name = excluded.name,
+                    geom = excluded.geom
                 """,
                 region_rows,
                 template="(%s, %s, ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326)))",
@@ -101,12 +110,12 @@ def load_geo_to_db(data_dir: Path = DATA_DIR) -> None:
             execute_values(
                 cursor,
                 """
-                INSERT INTO departments (code_insee, name, code_region, geom)
-                VALUES %s ON CONFLICT (code_insee) DO
-                UPDATE SET
-                    name = EXCLUDED.name,
-                    code_region = EXCLUDED.code_region,
-                    geom = EXCLUDED.geom
+                insert into departments (code_insee, name, code_region, geom)
+                values %s on conflict (code_insee) do
+                update set
+                    name = excluded.name,
+                    code_region = excluded.code_region,
+                    geom = excluded.geom
                 """,
                 department_rows,
                 template="(%s, %s, %s, ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326)))",
