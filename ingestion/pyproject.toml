@@ -3,10 +3,19 @@ name = "ingestion"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
+authors = [
+    { name = "Aurel-2", email = "188346451+Aurel-2@users.noreply.github.com" }
+]
 requires-python = ">=3.12"
 dependencies = [
-    "dbt>=2.0.20",
-    "dotenv>=0.9.9",
     "httpx>=0.29.0",
     "psycopg2>=2.9.13",
+    "python-dotenv>=1.2.5",
 ]
+
+[project.scripts]
+ingestion = "ingestion:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"

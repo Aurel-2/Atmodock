@@ -40,3 +40,7 @@ secrets/
 .idea/
 .DS_Store
 Thumbs.db
+
+# data
+*.geojson
+data/
